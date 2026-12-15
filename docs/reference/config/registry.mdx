@@ -23,6 +23,8 @@ registry.url = ['https://registry.myorg.com/api', 'https://registry.nextflow.io/
 registry.apiKey.'registry.myorg.com' = env('MYORG_REGISTRY_TOKEN')
 ```
 
+A registry that gets no key and is served by Seqera Platform (same scheme, host, and port as `tower.endpoint`) gets the Platform access token (`tower.accessToken` or `TOWER_ACCESS_TOKEN`).
+
 ##### `registry.url`
 
 A registry URL, or a list of registry URLs queried in the order they are listed. When set, these replace the default public registry.

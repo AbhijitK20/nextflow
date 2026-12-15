@@ -65,10 +65,11 @@ registry.apiKey.'registry.myorg.com' = env('MYORG_TOKEN')
 
 Option 3. Nextflow picks the key for a registry URL with these rules, in order:
 
-1. If `registry.apiKey` is a map: the entry for the URL host (`host:port` for a port that is not the default). With no entry, no key. `NXF_REGISTRY_TOKEN` is not used.
+1. If `registry.apiKey` is a map: the entry for the URL host (`host:port` for a port that is not the default). With no entry, go to step 4. `NXF_REGISTRY_TOKEN` is not used.
 2. If `registry.apiKey` is a string: that key.
 3. If `registry.apiKey` is not set or empty: `NXF_REGISTRY_TOKEN`.
-4. Else no key.
+4. Else the Platform token (`tower.accessToken` or `TOWER_ACCESS_TOKEN`), if the URL has the scheme, host and port of the Platform endpoint.
+5. Else no key.
 
 A pipeline address can name the default registry when it is not in `registry.url`. That registry gets no key. When `registry.url` is not set, the default registry is the configured one and gets the key.
 
@@ -80,4 +81,5 @@ Modules are resolved with npr-client, the Nextflow registry client library. npr-
 
 - nextflow-io/nextflow#8167: send the registry token on plugin registry calls.
 - nextflow-io/nextflow#8210: `registry.apiKey` as a host map.
+- nextflow-io/nextflow#8204: Platform token for a registry served by Platform.
 - seqeralabs/nextflow-registry#479: per-registry key in npr-client.

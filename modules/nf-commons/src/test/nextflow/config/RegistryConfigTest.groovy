@@ -87,9 +87,35 @@ class RegistryConfigTest extends Specification {
         SysEnv.pop()
     }
 
+    def 'should use the Platform token only for registries served by Platform'() {
+        given:
+        SysEnv.push(ENV)
+
+        expect:
+        new RegistryConfig([url: REGISTRY], TOWER).getApiKey(REGISTRY) == EXPECTED
+
+        cleanup:
+        SysEnv.pop()
+
+        where:
+        REGISTRY                                            | TOWER                                             | ENV                                                   | EXPECTED
+        'https://api.cloud.seqera.io/registry'              | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw']                            | 'tw'
+        'https://API.cloud.seqera.io:443/registry'          | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw']                            | 'tw'
+        'https://tower.acme.com/api/registry'               | [endpoint: 'https://tower.acme.com/api']          | [TOWER_ACCESS_TOKEN: 'tw']                            | 'tw'
+        'https://tower.acme.com/api/registry'               | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw', TOWER_API_ENDPOINT: 'https://tower.acme.com/api'] | 'tw'
+        'https://tower.acme.com/api/registry'               | [endpoint: 'https://tower.acme.com/api', accessToken: 'cfg'] | [:]                                        | 'cfg'
+        'https://api.cloud.seqera.io/registry'              | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw', NXF_REGISTRY_TOKEN: 'nxf'] | 'nxf'
+        'http://api.cloud.seqera.io/registry'               | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw']                            | null
+        'https://registry.example.com/api'                  | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw']                            | null
+        'https://api.cloud.seqera.io/registry'              | [accessToken: 'cfg']                              | [TOWER_WORKFLOW_ID: '1', TOWER_ACCESS_TOKEN: 'tw']    | 'tw'
+        'registry.acme.com/api'                             | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw']                            | null
+        'https://api.cloud.seqera.io/registry'              | [:]                                               | [TOWER_ACCESS_TOKEN: 'tw', TOWER_API_ENDPOINT: 'api.cloud.seqera.io'] | null
+        'registry.acme.com/api'                             | [:]                                               | [:]                                                   | null
+    }
+
     def 'should pick the API key for each registry host'() {
         given:
-        SysEnv.push([NXF_REGISTRY_TOKEN: 'nxf'])
+        SysEnv.push([NXF_REGISTRY_TOKEN: 'nxf', TOWER_ACCESS_TOKEN: 'tw'])
         def config = new RegistryConfig([apiKey: ['registry.acme.com': 'acme', 'Other.com:8443': 'other']])
 
         expect:
@@ -106,12 +132,38 @@ class RegistryConfigTest extends Specification {
         'https://other.com:8443/api'            | 'other'
         'https://other.com/api'                 | null
         RegistryConfig.DEFAULT_REGISTRY_URL     | null
+        'https://api.cloud.seqera.io/registry'  | 'tw'
         'not a url'                             | null
     }
 
     def 'should give no API key for a nested map from an unquoted host'() {
         expect:
         new RegistryConfig([apiKey: [registry: [myorg: [com: 'k']]]]).getApiKey('https://registry.myorg.com/api') == null
+    }
+
+    def 'should choose the Platform token per registry URL'() {
+        given:
+        SysEnv.push([TOWER_ACCESS_TOKEN: 'tw'])
+        def config = new RegistryConfig([url: ['https://api.cloud.seqera.io/registry', RegistryConfig.DEFAULT_REGISTRY_URL]])
+
+        expect:
+        config.getApiKey('https://api.cloud.seqera.io/registry') == 'tw'
+        config.getApiKey(RegistryConfig.DEFAULT_REGISTRY_URL) == null
+
+        cleanup:
+        SysEnv.pop()
+    }
+
+    def 'should read the registry and tower scopes from the config'() {
+        given:
+        SysEnv.push([:])
+
+        expect:
+        RegistryConfig.of([registry: [url: 'https://tower.acme.com/api/registry'], tower: [endpoint: 'https://tower.acme.com/api', accessToken: 'cfg']]).getApiKey('https://tower.acme.com/api/registry') == 'cfg'
+        RegistryConfig.of(null).url == RegistryConfig.DEFAULT_REGISTRY_URL
+
+        cleanup:
+        SysEnv.pop()
     }
 
     def 'should preserve order of URLs in list'() {

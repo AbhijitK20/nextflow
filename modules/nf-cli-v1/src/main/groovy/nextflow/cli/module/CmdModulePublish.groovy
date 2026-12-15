@@ -106,7 +106,7 @@ class CmdModulePublish extends CmdBase {
             .setOptions(launcher.options)
             .setBaseDir(moduleDir)
             .build()
-        def registryConfig = config.navigate('registry') as RegistryConfig ?: new RegistryConfig()
+        def registryConfig = RegistryConfig.of(config)
 
         // Step 3: Verify declared dependencies resolve in the registry. Dependencies are not
         // bundled with the module -- consumers re-resolve them from the registry at install time --
