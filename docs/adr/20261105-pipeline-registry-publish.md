@@ -96,9 +96,8 @@ Whether a CLI release records Git provenance (repository URL, revision, commit):
   - **name**: `manifest.name`, in the `scope/name` form.
   - **version**: `manifest.version`, a semantic version as the registry requires.
   - **description**: `manifest.description`, required, as `meta.yml` requires one for a module.
-  - **homePage, license**: from the manifest.
+  - **homePage, keywords, license**: from the manifest.
   - **authors, maintainers**: from `manifest.contributors` by `contribution` type, as GitHub handles (`@user`) when `github` is set and names otherwise. Without an author contributor, `manifest.author` (comma-separated) gives the authors.
-  - **keywords**: not sent yet. The manifest has no keywords option; a follow-up adds `manifest.keywords` and sends it. The registry API already accepts them.
   - There is no `-name` or `-version` option: the manifest is the only source.
 - **Main script**: `main.nf`. An include always uses it, and the registry rejects a bundle whose `main.nf` has no entry workflow.
 - **Validation**, before anything is uploaded:
@@ -146,7 +145,6 @@ The client relies on:
 
 - **Run cache for bundle releases**: which of the options in [Run and pull from bundle](#run-and-pull-from-bundle).
 - **Warnings**: whether publish warns about a missing `nextflow_schema.json`, or a pipeline without static types, which can't be included.
-- **`manifest.keywords`**: add it to `Manifest` and the config reference, and send it on publish.
 
 ## Links
 

@@ -268,6 +268,7 @@ class CmdModulePublish extends CmdBase {
                 .size(size.toBytes())
                 .description(manifest.description)
                 .homePage(manifest.homePage)
+                .keywords(listOf(manifest.keywords))
                 .license(manifest.license)
                 .authors(people(manifest, Manifest.ContributionType.AUTHOR))
                 .maintainers(people(manifest, Manifest.ContributionType.MAINTAINER))
